@@ -4,6 +4,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
+from pathlib import Path
+from fastapi.responses import FileResponse
+
 app = FastAPI(
     title="URL Shortener API",
     description="A simple URL shortening service"
@@ -11,6 +14,13 @@ app = FastAPI(
 )
 
 url_store: dict[str, str] = {}
+
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/", include_in_schema=False)
+def serve_ui():
+    return FileResponse(BASE_DIR / "index.html")
+
 
 class URLRequest(BaseModel):
     url: HttpUrl
@@ -46,3 +56,11 @@ def redirect_to_original(short_code: str):
         url=original_url,
         status_code=307
         )
+
+# @app.get("/ping")
+# def ping():
+#     return {"message": "pong"}
+
+# @app.post("/ping")
+# def ping():
+#     return {"message": "pong"}
